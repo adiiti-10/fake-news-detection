@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+dataset/Fake.csv
+dataset/True.csv
+dataset/processed_data.csv
+models/*.pkl
+reports/
+.env

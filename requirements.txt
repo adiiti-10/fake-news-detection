@@ -1,0 +1,36 @@
+# ============================================================
+# Fake News Detection System - Python Dependencies
+# Install with: pip install -r requirements.txt
+# ============================================================
+
+# --- Web Framework ---
+Flask==3.1.3
+
+# --- Database Connectivity ---
+mysql-connector-python==9.1.0
+SQLAlchemy==2.0.36          # optional: alternative ORM-based DB layer
+
+# --- Machine Learning ---
+scikit-learn==1.8.0
+pandas==2.2.3
+numpy==2.2.1
+
+# --- Natural Language Processing ---
+nltk==3.9.1
+
+# --- Visualization ---
+matplotlib==3.10.0
+seaborn==0.13.2
+
+# --- Testing ---
+pytest==8.3.4
+
+# ============================================================
+# Notes:
+# - Versions above are known-compatible as of this project's
+#   development. Minor version bumps are generally safe; if you
+#   hit compatibility issues, try `pip install -r requirements.txt
+#   --upgrade` or pin to the exact versions listed.
+# - After installing, run the NLTK data download step from the
+#   README (Section: Installation) before running prepare_dataset.py.
+# ============================================================

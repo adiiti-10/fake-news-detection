@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard &mdash; Fake News Detection System{% endblock %}
+
+{% block extra_head %}
+<!-- Chart.js (CDN) -- only loaded on the dashboard page, not globally,
+     to keep other pages lightweight -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<h3 class="fw-bold mb-4"><i class="fa-solid fa-chart-line me-2"></i>Prediction Dashboard</h3>
+
+<!-- ================================================================ -->
+<!-- STAT CARDS                                                       -->
+<!-- ================================================================ -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card stat-card total border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+                <i class="fa-solid fa-database fa-2x mb-2"></i>
+                <div class="stat-value">{{ stats.total_predictions }}</div>
+                <small>Total Predictions</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card fake border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+                <i class="fa-solid fa-triangle-exclamation fa-2x mb-2"></i>
+                <div class="stat-value">{{ stats.fake_count }}</div>
+                <small>Fake Predictions</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card real border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+                <i class="fa-solid fa-circle-check fa-2x mb-2"></i>
+                <div class="stat-value">{{ stats.real_count }}</div>
+                <small>Real Predictions</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card avg border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+                <i class="fa-solid fa-percent fa-2x mb-2"></i>
+                <div class="stat-value">{{ stats.avg_confidence }}%</div>
+                <small>Avg. Confidence</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if stats.total_predictions == 0 %}
+<!-- ================================================================ -->
+<!-- EMPTY STATE -- no predictions made yet                           -->
+<!-- ================================================================ -->
+<div class="text-center py-5">
+    <i class="fa-solid fa-chart-simple fa-4x text-muted mb-3"></i>
+    <h5 class="text-muted">No data to visualize yet</h5>
+    <p class="text-muted">Make a few predictions first, then come back to see charts here.</p>
+    <a href="{{ url_for('home') }}" class="btn btn-primary mt-2">
+        <i class="fa-solid fa-magnifying-glass me-1"></i>Analyze an Article
+    </a>
+</div>
+{% else %}
+
+<!-- ================================================================ -->
+<!-- CHARTS ROW 1: Fake vs Real (Pie) + Predictions Over Time (Line)  -->
+<!-- ================================================================ -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3"><i class="fa-solid fa-chart-pie me-2"></i>Fake vs Real Distribution</h6>
+                <canvas id="fakeRealPieChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3"><i class="fa-solid fa-chart-line me-2"></i>Predictions Over Time (Last 30 Days)</h6>
+                <canvas id="trendLineChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- CHARTS ROW 2: Model Comparison (Bar)                             -->
+<!-- ================================================================ -->
+{% if model_info %}
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3"><i class="fa-solid fa-robot me-2"></i>Model Performance Comparison</h6>
+                <canvas id="modelComparisonChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- MODEL INFORMATION TABLE                                           -->
+<!-- ================================================================ -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <h6 class="fw-bold mb-3"><i class="fa-solid fa-table me-2"></i>Trained Model Details</h6>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Model</th>
+                        <th>Accuracy</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>F1-Score</th>
+                        <th>Status</th>
+                        <th>Trained At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in model_info %}
+                    <tr>
+                        <td class="fw-semibold">{{ m.model_name }}</td>
+                        <td>{{ (m.accuracy * 100) | round(2) }}%</td>
+                        <td>{{ (m.precision_score * 100) | round(2) }}%</td>
+                        <td>{{ (m.recall_score * 100) | round(2) }}%</td>
+                        <td>{{ (m.f1_score * 100) | round(2) }}%</td>
+                        <td>
+                            {% if m.is_active %}
+                                <span class="badge bg-success"><i class="fa-solid fa-star me-1"></i>Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Benchmarked</span>
+                            {% endif %}
+                        </td>
+                        <td><small class="text-muted">{{ m.trained_at }}</small></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endif %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // ----------------------------------------------------------------
+    // Data injected safely from Flask via Jinja2's |tojson filter.
+    // This is the standard, XSS-safe way to pass server-side Python
+    // data into client-side JavaScript -- it properly escapes special
+    // characters instead of naively string-concatenating values.
+    // ----------------------------------------------------------------
+    const STATS = {{ stats | tojson }};
+    const TREND_DATA = {{ trend_data | tojson }};
+    const MODEL_INFO = {{ model_info | tojson }};
+
+    document.addEventListener("DOMContentLoaded", function () {
+        if (STATS.total_predictions === 0) return; // nothing to chart
+
+        renderFakeRealPieChart();
+        renderTrendLineChart();
+        if (MODEL_INFO.length > 0) {
+            renderModelComparisonChart();
+        }
+    });
+
+    /**
+     * Renders a pie chart showing the proportion of Fake vs Real
+     * predictions made so far.
+     */
+    function renderFakeRealPieChart() {
+        const ctx = document.getElementById("fakeRealPieChart");
+        new Chart(ctx, {
+            type: "doughnut",
+            data: {
+                labels: ["Fake", "Real"],
+                datasets: [{
+                    data: [STATS.fake_count, STATS.real_count],
+                    backgroundColor: ["#e74c3c", "#2ecc71"],
+                    borderWidth: 2,
+                    borderColor: "#ffffff",
+                }],
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: "bottom" },
+                },
+            },
+        });
+    }
+
+    /**
+     * Renders a line chart showing daily Fake vs Real prediction
+     * counts over the last 30 days, using the trend_data list
+     * supplied by the /dashboard Flask route.
+     */
+    function renderTrendLineChart() {
+        const ctx = document.getElementById("trendLineChart");
+        const labels = TREND_DATA.map(row => row.date);
+        const fakeCounts = TREND_DATA.map(row => row.fake_count);
+        const realCounts = TREND_DATA.map(row => row.real_count);
+
+        new Chart(ctx, {
+            type: "line",
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: "Fake",
+                        data: fakeCounts,
+                        borderColor: "#e74c3c",
+                        backgroundColor: "rgba(231, 76, 60, 0.15)",
+                        tension: 0.3,
+                        fill: true,
+                    },
+                    {
+                        label: "Real",
+                        data: realCounts,
+                        borderColor: "#2ecc71",
+                        backgroundColor: "rgba(46, 204, 113, 0.15)",
+                        tension: 0.3,
+                        fill: true,
+                    },
+                ],
+            },
+            options: {
+                responsive: true,
+                interaction: { mode: "index", intersect: false },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0 } },
+                },
+                plugins: {
+                    legend: { position: "bottom" },
+                },
+            },
+        });
+    }
+
+    /**
+     * Renders a grouped bar chart comparing Accuracy/Precision/Recall/F1
+     * across all models trained in Phase 3 (train_model.py), synced
+     * into the model_information MySQL table at Flask startup.
+     */
+    function renderModelComparisonChart() {
+        const ctx = document.getElementById("modelComparisonChart");
+        const labels = MODEL_INFO.map(m => m.model_name);
+
+        new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: "Accuracy",
+                        data: MODEL_INFO.map(m => (m.accuracy * 100).toFixed(2)),
+                        backgroundColor: "#4c6ef5",
+                    },
+                    {
+                        label: "Precision",
+                        data: MODEL_INFO.map(m => (m.precision_score * 100).toFixed(2)),
+                        backgroundColor: "#51cf66",
+                    },
+                    {
+                        label: "Recall",
+                        data: MODEL_INFO.map(m => (m.recall_score * 100).toFixed(2)),
+                        backgroundColor: "#ffa94d",
+                    },
+                    {
+                        label: "F1-Score",
+                        data: MODEL_INFO.map(m => (m.f1_score * 100).toFixed(2)),
+                        backgroundColor: "#cc5de8",
+                    },
+                ],
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, max: 100, title: { display: true, text: "Score (%)" } },
+                },
+                plugins: {
+                    legend: { position: "bottom" },
+                },
+            },
+        });
+    }
+</script>
+{% endblock %}

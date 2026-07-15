@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction Result &mdash; Fake News Detection System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+
+        <div class="card shadow-sm border-0 result-card">
+            <div class="card-body p-4 text-center">
+
+                {% if prediction == 'FAKE' %}
+                    <i class="fa-solid fa-triangle-exclamation fa-4x text-danger mb-3"></i>
+                    <h2 class="fw-bold text-danger">FAKE NEWS DETECTED</h2>
+                {% else %}
+                    <i class="fa-solid fa-circle-check fa-4x text-success mb-3"></i>
+                    <h2 class="fw-bold text-success">REAL NEWS</h2>
+                {% endif %}
+
+                <p class="text-muted mb-4">Model used: <strong>{{ model_used }}</strong></p>
+
+                <!-- Confidence progress bar -->
+                <div class="mb-4">
+                    <label class="fw-semibold mb-1">Confidence Score</label>
+                    <div class="progress" style="height: 28px;">
+                        <div
+                            class="progress-bar {{ 'bg-danger' if prediction == 'FAKE' else 'bg-success' }}"
+                            role="progressbar"
+                            style="width: {{ confidence }}%;"
+                            aria-valuenow="{{ confidence }}"
+                            aria-valuemin="0"
+                            aria-valuemax="100">
+                            <strong>{{ confidence }}%</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submitted article preview -->
+                <div class="text-start">
+                    <label class="fw-semibold">Submitted Article:</label>
+                    <div class="article-preview p-3 rounded border bg-light">
+                        {{ news_text }}
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-2 mt-4">
+                    <a href="{{ url_for('home') }}" class="btn btn-primary">
+                        <i class="fa-solid fa-rotate-left me-1"></i>Analyze Another Article
+                    </a>
+                    <a href="{{ url_for('history') }}" class="btn btn-outline-secondary">
+                        <i class="fa-solid fa-clock-rotate-left me-1"></i>View History
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

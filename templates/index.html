@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Home &mdash; Fake News Detection System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+
+        <!-- Hero section -->
+        <div class="text-center mb-4 hero-section">
+            <h1 class="fw-bold mb-2"><i class="fa-solid fa-magnifying-glass-chart me-2"></i>Detect Fake News Instantly</h1>
+            <p class="text-muted">
+                Paste any news article below and our machine learning model
+                (currently: <span class="badge bg-secondary">{{ active_model }}</span>)
+                will classify it as <strong>Real</strong> or <strong>Fake</strong> with a confidence score.
+            </p>
+        </div>
+
+        <!-- Prediction form card -->
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <form id="predictForm" action="{{ url_for('predict') }}" method="POST" novalidate>
+                    <div class="mb-3">
+                        <label for="news_text" class="form-label fw-semibold">
+                            <i class="fa-solid fa-newspaper me-1"></i>News Article Text
+                        </label>
+                        <textarea
+                            class="form-control"
+                            id="news_text"
+                            name="news_text"
+                            rows="10"
+                            minlength="20"
+                            placeholder="Paste the full article text (title + body) here..."
+                            required></textarea>
+                        <div class="form-text">
+                            <span id="charCount">0</span> characters (minimum 20 required)
+                        </div>
+                        <div class="invalid-feedback">
+                            Please enter at least 20 characters of article text.
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <button type="button" class="btn btn-outline-secondary" id="clearBtn">
+                            <i class="fa-solid fa-eraser me-1"></i>Clear
+                        </button>
+                        <button type="submit" class="btn btn-primary px-4" id="predictBtn">
+                            <span id="predictBtnText"><i class="fa-solid fa-robot me-1"></i>Analyze Article</span>
+                            <span id="predictSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Quick info cards -->
+        <div class="row mt-4 g-3">
+            <div class="col-md-4">
+                <div class="card info-card text-center border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <i class="fa-solid fa-brain fa-2x text-primary mb-2"></i>
+                        <h6 class="fw-bold">ML-Powered</h6>
+                        <small class="text-muted">TF-IDF + Passive Aggressive Classifier</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card info-card text-center border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <i class="fa-solid fa-database fa-2x text-success mb-2"></i>
+                        <h6 class="fw-bold">History Tracked</h6>
+                        <small class="text-muted">Every prediction saved to MySQL</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card info-card text-center border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <i class="fa-solid fa-chart-pie fa-2x text-warning mb-2"></i>
+                        <h6 class="fw-bold">Live Dashboard</h6>
+                        <small class="text-muted">Visualize prediction trends</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

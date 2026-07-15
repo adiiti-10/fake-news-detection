@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction History &mdash; Fake News Detection System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h3 class="fw-bold mb-0"><i class="fa-solid fa-clock-rotate-left me-2"></i>Prediction History</h3>
+
+    {% if records %}
+    <form action="{{ url_for('delete_all_records') }}" method="POST" id="clearAllForm">
+        <button type="submit" class="btn btn-outline-danger btn-sm" id="clearAllBtn">
+            <i class="fa-solid fa-trash-can me-1"></i>Clear All History
+        </button>
+    </form>
+    {% endif %}
+</div>
+
+{% if records %}
+<!-- ================================================================ -->
+<!-- SEARCH / FILTER BAR (client-side, no extra Flask route needed)   -->
+<!-- ================================================================ -->
+<div class="row g-2 mb-3">
+    <div class="col-md-8">
+        <input type="text" id="historySearch" class="form-control"
+               placeholder="Search by article text...">
+    </div>
+    <div class="col-md-4">
+        <select id="historyFilter" class="form-select">
+            <option value="ALL">All Predictions</option>
+            <option value="FAKE">Fake Only</option>
+            <option value="REAL">Real Only</option>
+        </select>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="historyTable">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th style="min-width: 280px;">Article Excerpt</th>
+                    <th>Prediction</th>
+                    <th>Confidence</th>
+                    <th>Model</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr data-prediction="{{ record.prediction }}">
+                    <td>{{ record.id }}</td>
+                    <td>
+                        <span class="text-truncate d-inline-block" style="max-width: 350px;"
+                              title="{{ record.news_text }}">
+                            {{ record.news_text }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if record.prediction == 'FAKE' %}
+                            <span class="badge bg-danger">FAKE</span>
+                        {% else %}
+                            <span class="badge bg-success">REAL</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ record.confidence }}%</td>
+                    <td><small class="text-muted">{{ record.model_used }}</small></td>
+                    <td><small>{{ record.created_at }}</small></td>
+                    <td>
+                        <form action="{{ url_for('delete_record', record_id=record.id) }}"
+                              method="POST" class="delete-form d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete this record">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <!-- Shown by JS when search/filter yields zero matching rows -->
+        <div id="noResultsRow" class="text-center text-muted py-4 d-none">
+            <i class="fa-solid fa-magnifying-glass me-2"></i>No matching records found.
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="fa-solid fa-inbox fa-4x text-muted mb-3"></i>
+    <h5 class="text-muted">No predictions yet</h5>
+    <p class="text-muted">Analyze your first article to see it appear here.</p>
+    <a href="{{ url_for('home') }}" class="btn btn-primary mt-2">
+        <i class="fa-solid fa-magnifying-glass me-1"></i>Analyze an Article
+    </a>
+</div>
+{% endif %}
+{% endblock %}
