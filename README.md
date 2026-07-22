@@ -17,9 +17,8 @@ A complete, end-to-end **Data Science + Web Development** major project that cla
 9. [Testing](#testing)
 10. [Screenshots / Feature Walkthrough](#screenshots--feature-walkthrough)
 11. [Troubleshooting](#troubleshooting)
-12. [Viva Questions & Answers](#viva-questions--answers)
-13. [Future Improvements](#future-improvements)
-14. [License](#license)
+12. [Future Improvements](#future-improvements)
+13. [License](#license)
 
 ---
 
