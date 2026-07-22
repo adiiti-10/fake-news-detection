@@ -228,9 +228,7 @@ All 34 tests pass. See **Phase 7 documentation** for the full manual end-to-end 
 
 ---
 
-## Screenshots / Feature Walkthrough
 
-*(Add your own screenshots here after running the app — recommended: Home page, Result page, History page, Dashboard.)*
 
 ---
 
@@ -240,45 +238,6 @@ See the detailed troubleshooting table in the Phase 7 documentation, covering: M
 
 ---
 
-## Viva Questions & Answers
-
-**Q1: Why did you choose TF-IDF over a simple Bag-of-Words / CountVectorizer?**
-TF-IDF down-weights common words that appear across almost every document and up-weights terms that are distinctive to specific articles, generally producing better-separated features for linear classifiers than raw word counts.
-
-**Q2: Why compare three different models instead of just picking one?**
-To empirically demonstrate — rather than assume — which algorithm performs best on this dataset. It also lets us show that linear models (Logistic Regression, Passive Aggressive) can match or beat a non-linear ensemble (Random Forest) on high-dimensional sparse text data, which is a well-known but worth-verifying result.
-
-**Q3: Why is Passive Aggressive Classifier commonly used for fake news detection?**
-It's an online-learning linear model designed to make large ("aggressive") updates on misclassified examples while staying "passive" (no update) on correct ones — this makes it fast and effective on sparse, high-dimensional TF-IDF features, and it's widely cited in fake-news-detection literature/tutorials.
-
-**Q4: How do you get a "confidence score" from a model that doesn't support `predict_proba`?**
-`PassiveAggressiveClassifier` has no `predict_proba` since it's a margin-based (not probabilistic) classifier. We instead use its `decision_function()` output (distance from the separating hyperplane) and squash it through a sigmoid function to produce a pseudo-probability in the (0,1) range, then convert to a percentage.
-
-**Q5: Why do you fit the TF-IDF vectorizer only on training data?**
-Fitting on the full dataset (train+test combined) would leak test-set vocabulary/statistics into the model — a form of data leakage that artificially inflates evaluation metrics. We `fit_transform()` on training data only, then `transform()` (not fit) the test data.
-
-**Q6: Why did you choose F1-score, not accuracy, to select the best model?**
-Accuracy can be misleading on imbalanced data — a model that always predicts the majority class can still score high accuracy while being useless. F1-score (harmonic mean of precision and recall) gives a more honest measure of classification quality.
-
-**Q7: Why is lemmatization preferred over stemming here?**
-Lemmatization produces real dictionary words (e.g. "running" → "run"), which is easier to interpret/debug in EDA visualizations than stemming's sometimes-non-word outputs (e.g. Porter Stemmer's "argu" from "argument").
-
-**Q8: How does your app prevent SQL injection?**
-Every query in `utils/db_helper.py` uses parameterized placeholders (`%s`) with values passed separately to `cursor.execute()`, rather than string-formatting user input directly into SQL — the driver handles proper escaping.
-
-**Q9: What happens if MySQL (XAMPP) goes down while the app is running?**
-The app catches the database exception, still shows the user their prediction result (since that's the primary value they came for), and displays a warning flash message that history wasn't saved — rather than crashing entirely.
-
-**Q10: Why does `preprocess.py` exist as a separate shared module?**
-So the exact same cleaning logic is used both during training (`train_model.py`) and live prediction (`app.py`). If these ever diverged, the model would see out-of-distribution input at prediction time, silently degrading real-world accuracy — a very common real-world ML bug we deliberately design against.
-
-**Q11: How would you scale this system for production use?**
-Move from Flask's dev server to a production WSGI server (e.g. Gunicorn) behind Nginx; switch from local pickled models to a model-serving solution if retraining frequently; add caching (e.g. Redis) for repeated predictions; add authentication using the existing `users` table; and consider a managed database instead of local XAMPP MySQL.
-
-**Q12: What's the difference between Logistic Regression's and Random Forest's approach to this problem?**
-Logistic Regression is a linear model that learns a weighted combination of TF-IDF features; Random Forest is a non-linear ensemble of decision trees that can capture feature interactions. On sparse high-dimensional text data, linear models often perform comparably or better while training much faster.
-
----
 
 ## Future Improvements
 
